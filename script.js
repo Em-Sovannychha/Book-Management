@@ -1,6 +1,6 @@
 let books = [
-  { id: "B01", title: "JavaScript Basics", price: "$15", category: "Programming" },
-  { id: "B02", title: "Computer Networks", price: "$20", category: "Networking" }
+  { id: "B01", title: "JavaScript Basics", price: "15", category: "Programming" },
+  { id: "B02", title: "Computer Networks", price: "20", category: "Networking" }
 ];
 
 let editIndex = -1;
@@ -14,6 +14,18 @@ const bookTable = document
 const deleteModal = document.getElementById("deleteModal");
 const deleteMessage = document.getElementById("deleteMessage");
 
+function cleanPrice(value) {
+  return String(value).replace("$", "").trim();
+}
+
+function formatPrice(value) {
+  const cleaned = cleanPrice(value);
+  if (cleaned === "") {
+    return "$0";
+  }
+  return "$" + cleaned;
+}
+
 function renderTable() {
   bookTable.innerHTML = "";
 
@@ -23,7 +35,7 @@ function renderTable() {
     row.innerHTML = `
       <td>${book.id}</td>
       <td>${book.title}</td>
-      <td>${book.price}</td>
+      <td>${formatPrice(book.price)}</td>
       <td>${book.category}</td>
       <td>
         <button type="button" class="action-btn" onclick="editBook(${i})">Edit</button>
@@ -48,9 +60,9 @@ document.getElementById("bookId").addEventListener("input", function () {
 bookForm.addEventListener("submit", function (event) {
   event.preventDefault();
 
-  const id = document.getElementById("bookId").value;
-  const title = document.getElementById("bookTitle").value;
-  const price = document.getElementById("bookPrice").value;
+  const id = document.getElementById("bookId").value.trim();
+  const title = document.getElementById("bookTitle").value.trim();
+  const price = cleanPrice(document.getElementById("bookPrice").value);
   const category = document.getElementById("bookCategory").value;
 
   let isDuplicateId = false;
@@ -95,7 +107,7 @@ function editBook(index) {
   idInput.value = book.id;
   idInput.setCustomValidity("");
   document.getElementById("bookTitle").value = book.title;
-  document.getElementById("bookPrice").value = book.price;
+  document.getElementById("bookPrice").value = cleanPrice(book.price);
   document.getElementById("bookCategory").value = book.category;
 
   editIndex = index;
